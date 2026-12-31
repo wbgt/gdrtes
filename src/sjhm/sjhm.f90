@@ -11,6 +11,7 @@ module Sjhm_module
   public :: Nm, Ng, Nh, Lup, Ldn, Numu, Nphi, Umu, Phi
   public :: Sjhminit, Sjhmfin, Sjhm
   public :: PI, PId
+  public :: Itild, Lmup, Lmdn
 
   !integer, parameter :: Kreal2 = kind(1.0d0), Kint = kind(1), Kreal = kind(1.0)
   real(Kreal2), parameter :: PId = 3.14159265358979323846d0
@@ -874,10 +875,10 @@ module Sjhm_module
 
     Ml = Lmup(0)+Lmdn(0)
     if (.not.allocated(Itild)) then
-      allocate(Itild(0:Ml,0:Nlyr,0:Mm))
+      allocate(Itild(1:Ml,0:Nlyr,0:Mm))
     elseif (Nlyr.ne.Nlyr0 .or. Ml.ne.Ml0 .or. Mm.ne.Mm0) then
       deallocate(Itild)
-      allocate(Itild(0:Ml,0:Nlyr,0:Mm))
+      allocate(Itild(1:Ml,0:Nlyr,0:Mm))
     endif
     Nlyr0 = Nlyr
     Ml0 = Ml
@@ -1048,8 +1049,8 @@ module Sjhm_module
       endif
 
       call date_and_time(values=Time)
-      !write(*,'(A,I4," at ",I2," - ",I02,":",I02,":",I02, " Ratiom:", F10.7)') ' After solving m = ', &
-      !& m, Time(3), Time(5), Time(6), Time(7), Ratiom
+      write(*,'(A,I4," at ",I2," - ",I02,":",I02,":",I02, " Ratiom:", F10.7)') ' After solving m = ', &
+      & m, Time(3), Time(5), Time(6), Time(7), Ratiom
 
       if (Ratiom .lt. Crt) then
         Ncrt = Ncrt + 1
@@ -1091,6 +1092,7 @@ module Sjhm_module
       & Itild(Lmup(0)+1,0:Nlyr,0)
     endif
 
+    print*, 'Calculating intensities in directions (Umu,Phi) ...'
     call Iangles(Nlyr, Rad)
 
     if (Usertau) then
@@ -1102,6 +1104,8 @@ module Sjhm_module
         Rad(:,:,i-1) = Rad(:,:,Mlev(i))
         Beam0(i-1) = Beam(Mlev(i))
       enddo
+    else
+      Beam0(0:Nlyr) = Beam(0:Nlyr)      
     endif
 
   endsubroutine Sjhm

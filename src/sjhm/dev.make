@@ -10,7 +10,8 @@ FFLAGS = -cpp -J$(BUILD_DIR)
 # 严格的调试参数：包含代码行回溯、全边界检查、禁用优化、开启警告
 DEBUG_FLAGS = -g -O0 -fcheck=all -fbacktrace -Wall -Wextra -pedantic
 # 优化参数
-OPTIMIZE_FLAGS = -O3
+# OPTIMIZE_FLAGS = -O3
+OPTIMIZE_FLAGS = -O3 -fexternal-blas -framework Accelerate
 
 # 3. 文件路径定义
 ROOT_SRC = ../gdrtes.f90

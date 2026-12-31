@@ -5,18 +5,20 @@ program main
   use Mod_Gdrtes, only: Kreal2, Kint, Kreal
   use Sjhm_module, only: &
   & Nm, Ng, Nh, Lup, Ldn, Numu, Nphi, Umu, Phi, Sjhminit, Sjhmfin, Sjhm, &
-  & PI
+  & PI, Itild, Lmup, Lmdn
   implicit none
     
   integer :: Ifile = 10, Kp
-  integer(Kint) :: i, l, Nlay
+  integer(Kint) :: i, l, Nlay, m
 
-  integer(Kint), parameter:: Nlyr=2, Maxg=2000, Mumu=180, Mphi=180
-  logical:: Thermal, Deltam, Memoryless
+  integer(Kint), parameter:: Nlyr=2, Maxg=2000, Mumu=180, Mphi=180, Nutau=0
+
+  logical:: Thermal, Deltam, Memoryless, Usertau
+
   real(Kreal):: Fisot, Od(Nlyr), Ssa(Nlyr), Asf(Nlyr), Pf(0:Maxg,Nlyr), &
   & Gs(0:Maxg), Mu0, I0, Beam(0:Nlyr), Rad(Mumu,Mphi,0:Nlyr), Rsurf, &
-  & Fup(0:Nlyr), Fdn(0:Nlyr), Act(0:Nlyr), Crt, Cpu, &
-  & T(0:Nlyr), Tsurf, Wnumlo, Wnumhi
+  & Fup(0:Nlyr), Fdn(0:Nlyr), Act(0:Nlyr), Crt, Cpu, Dfdt(0:Nlyr), &
+  & T(0:Nlyr), Tsurf, Wnumlo, Wnumhi, Ttemp, Temis, Utau(Nutau)
 
   real(Kreal):: Cputm1, Cputm2
 
@@ -60,6 +62,8 @@ program main
     call Pfcoef(Kp, Ng-1, Asf(l), Pf(0:Ng-1,l))
   enddo
 
+  Ttemp = 0.0_Kreal
+
 
   call cpu_time(Cputm1)
   call Sjhminit(Memoryless)
@@ -77,7 +81,8 @@ program main
   call cpu_time(Cputm1)
   call Sjhm(Nlay, Od, Ssa, Pf(0:Ng-1,1:Nlyr), I0, Mu0, T, Tsurf, Gs, &
             & Thermal, Deltam, Wnumlo, Wnumhi, &
-            & Beam, Fisot, Rad, Fup, Fdn, Act, Crt, Cpu)
+            & Beam, Fisot, Ttemp, Temis, Usertau, Nutau, Utau, &
+            & Rad, Fup, Fdn, Act, Dfdt, Crt)
   call cpu_time(Cputm2)
 
   print*, 'SJHM CPU time = ', Cputm2 - Cputm1
@@ -125,6 +130,16 @@ program main
     enddo
   enddo
       
+  close(Ifile)
+
+  open(Ifile, file='Itild.txt')
+  do m = 0, Nm-1
+    do l = 1, 1 !0, Nlyr
+      !do i = 1, Lmup(m)+Lmdn(m)
+        write(Ifile,*) Itild(1:Lmup(m)+Lmdn(m),l,m)
+      !enddo
+    enddo
+  enddo
   close(Ifile)
 
   call Sjhmfin()
